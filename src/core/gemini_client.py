@@ -277,10 +277,54 @@ devolva só a chave FGTS:
 """
 
 
+PROMPT_ICMS_DIFAL = """## REGRAS ESPECÍFICAS DESTE DOCUMENTO — Guia DAE Bahia (ICMS + DIFAL)
+
+IGNORE as regras de "linhas de filiais" acima: este documento NÃO é um
+relatório, é uma GUIA DAE (Documento de Arrecadação Estadual) da SEFAZ
+Bahia, escaneada ou fotografada. Cada guia vira UMA linha.
+
+- A mesma guia costuma aparecer impressa 2 vezes na página (via do
+  contribuinte + via do banco, separadas por linha tracejada). Mesmo
+  "Nº DE SÉRIE / NOSSO NÚMERO" = mesma guia → devolva UMA linha só.
+- `cnpj`: o campo "CNPJ / CPF" da guia, 14 dígitos sem pontuação
+  (ex.: "28.548.486/0036-46" → "28548486003646"). É ele que define a
+  filial — o app resolve pelo cadastro de CNPJs.
+- `filial_documento`: o MUNICÍPIO da guia (só referência; o CNPJ manda).
+- `descricao`: o texto LITERAL de "ESPECIFICAÇÃO DA RECEITA"
+  (ex.: "ICMS REGIME NORMAL - COMERCIO").
+- `documento`: o "Nº DE SÉRIE / NOSSO NÚMERO" (dígitos).
+- `mes_ref` / `ano_ref`: do campo "REFERÊNCIA" (ex.: "11/2026" →
+  mes_ref "11", ano_ref "2026").
+- `total_filial`: o "TOTAL A RECOLHER" (float, ponto decimal).
+- `valores`: chaves EXATAS **{colunas}**. Os valores vêm de ANOTAÇÕES
+  ESCRITAS À MÃO no papel, normalmente no rodapé, no formato
+  "difal - 100.000,50" e "icms - 900.000,00" (ou "ICMS DF", "DIFAL").
+  - O valor anotado como "icms" vai em `ICMS`.
+  - O valor anotado como "difal" / "icms df" vai em `DIFAL`.
+  - ICMS + DIFAL TEM que somar exatamente o `total_filial`. O app
+    confere e recusa se não bater — então leia os dígitos com cuidado.
+  - Se NÃO houver anotação à mão com a divisão, devolva `valores: {{}}`
+    (vazio). NUNCA invente a divisão.
+- Ignore outras anotações à mão: nomes de pessoas (ex.: "PASSOS"),
+  apelidos de loja (ex.: "FSA 2"), "PG 09/12", vistos e assinaturas.
+
+Exemplo de linha bem extraída:
+```
+{{"cnpj": "28548486003646",
+  "filial_documento": "FEIRA DE SANTANA",
+  "descricao": "ICMS REGIME NORMAL - COMERCIO",
+  "documento": "1234567890",
+  "valores": {{"ICMS": 900000.00, "DIFAL": 100000.50}},
+  "total_filial": 1000000.50}}
+```
+"""
+
+
 PROMPTS_POR_IMPOSTO: dict[str, str] = {
     "IRRF": PROMPT_IRRF,
     "INSS": PROMPT_INSS,
     "FGTS_CONSIG": PROMPT_FGTS_CONSIG,
+    "ICMS_DIFAL": PROMPT_ICMS_DIFAL,
 }
 
 
@@ -753,6 +797,34 @@ chute (documento fiscal).
 """
 
 
+def _fmt_brl(v: float) -> str:
+    return f"R$ {v:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+
+
+class TotalNaoConfereError(ValueError):
+    """A soma das colunas de uma linha não bate com o total do documento
+    (ex.: ICMS + DIFAL ≠ total da guia). Mensagem em PT-BR, pronta pra
+    UI. Nenhum lançamento é gerado — lançar valor errado é pior que
+    não lançar."""
+
+
+def _resolver_filial_da_linha(
+    linha: dict, mapping: MappingRepository, cnpjs: dict,
+) -> Optional[Filial]:
+    """CNPJ tem prioridade (guia DAE: o município não distingue loja I,
+    loja II e CD da mesma cidade). Sem CNPJ, cai no nome (fuzzy)."""
+    from .cnpj_utils import so_digitos
+    cnpj = so_digitos(linha.get("cnpj"))
+    if cnpj:
+        info = cnpjs.get(cnpj)
+        if info is not None:
+            filial = mapping.filial_por_codigo(int(info["codigo"]))
+            if filial is not None:
+                return filial
+        log.warning("CNPJ %s não está em cnpjs_filiais.json/mapeamento — tentando pelo nome", cnpj)
+    return mapping.resolve_filial(str(linha.get("filial_documento", "")).strip())
+
+
 def montar_lancamentos(
     extracao: dict,
     imposto: Imposto,
@@ -760,13 +832,20 @@ def montar_lancamentos(
     data_emissao: date,
     data_contabilizacao: Optional[date] = None,
     vencimento: Optional[date] = None,
+    cnpjs: Optional[dict] = None,
 ) -> tuple[list[Lancamento], list[LinhaExtracao]]:
     """
-    Transforma a extração bruta do Gemini em uma lista plana de lançamentos
-    (um por combinação filial × tipo de folha com valor > 0).
+    Transforma a extração bruta do Gemini (ou um JSON importado) em uma
+    lista plana de lançamentos (um por combinação filial × coluna com
+    valor > 0).
 
     Retorna também a lista de linhas não resolvidas (filial sem match no de-para).
+    Levanta TotalNaoConfereError se o imposto exige `validar_total` e
+    alguma linha não fecha.
     """
+    if cnpjs is None:
+        from .cnpj_utils import carregar_cnpjs_filiais
+        cnpjs = carregar_cnpjs_filiais()
     data_contabilizacao = data_contabilizacao or data_emissao
     vencimento = vencimento or data_emissao
 
@@ -802,10 +881,25 @@ def montar_lancamentos(
             total_filial=(float(linha["total_filial"]) if linha.get("total_filial") is not None else None),
         )
 
-        filial: Optional[Filial] = mapping.resolve_filial(filial_doc)
+        filial: Optional[Filial] = _resolver_filial_da_linha(linha, mapping, cnpjs)
         if filial is None:
             nao_resolvidas.append(linha_obj)
             continue
+
+        if imposto.validar_total:
+            soma = round(sum(v for v in linha_obj.valores.values() if v > 0), 2)
+            total = linha_obj.total_filial
+            if total is None or abs(soma - round(total, 2)) > 0.005:
+                partes = " + ".join(
+                    f"{k} {_fmt_brl(v)}" for k, v in linha_obj.valores.items() if v > 0
+                ) or "nenhum valor"
+                total_txt = _fmt_brl(total) if total is not None else "não informado"
+                raise TotalNaoConfereError(
+                    f"{filial.nome}: {partes} = {_fmt_brl(soma)}, mas o total do "
+                    f"documento é {total_txt}. Nada foi lançado — confira os valores."
+                )
+
+        descricao = str(linha.get("descricao", "") or "").strip()
 
         for tipo_folha, valor in linha_obj.valores.items():
             if not valor or valor <= 0:
@@ -815,7 +909,7 @@ def montar_lancamentos(
             obs_template = imposto.observacao_por_coluna.get(tipo_folha) or imposto.observacao_template
             observacao = obs_template.format(
                 mes_ref=mes_ref, ano_ref=ano_ref, tipo_folha=tipo_folha,
-                filial_nome=filial.nome,
+                filial_nome=filial.nome, descricao=descricao,
             )
 
             # Espécie: por coluna (FGTS→MFGTS, CONSIG→CONSIG) ou padrão.

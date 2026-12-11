@@ -84,6 +84,20 @@
         "CONSIG": "FGTS CONSIGNADO - REF: {mes_ref}/{ano_ref} - {filial_nome}"
       },
       "observacao_template": "FGTS {tipo_folha} - REF: {mes_ref}/{ano_ref} - {filial_nome}"
+    },
+    "ICMS_DIFAL": {
+      "descricao": "Guia DAE Bahia — ICMS Regime Normal + ICMS DIFAL (1 guia = 2 lançamentos)",
+      "especie_totvs": "ICMS",
+      "especie_descricao": "ICMS (fallback — cada coluna sobrescreve)",
+      "pessoa_codigo": 83387,
+      "pessoa_nome": "GOVERNO DO ESTADO DA BAHIA",
+      "colunas_tipo_folha": ["ICMS", "DIFAL"],
+      "especie_por_coluna": {
+        "ICMS": "ICMS",
+        "DIFAL": "ICMSDF"
+      },
+      "observacao_template": "{descricao}",
+      "validar_total": true
     }
   }
 }

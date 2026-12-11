@@ -46,6 +46,11 @@ Guias/resumos de impostos sobre folha de pagamento.
 | IRRF (folha, férias, rescisão, adiantamento) | ✅ funcionando |
 | INSS (folha, coluna única, ref = mês anterior à emissão) | ✅ funcionando |
 | FGTS + Empréstimo Consignado (2 valores por linha → 2 lançamentos MFGTS + CONSIG, pessoa = código Consinco da própria filial) | ✅ funcionando |
+| Guia DAE Bahia ICMS + DIFAL (1 guia → 2 lançamentos ICMS + ICMSDF, pessoa 83387, filial pelo CNPJ, divisão anotada à mão, soma conferida com o total) | ✅ funcionando |
+
+Além da extração pelo Gemini, o botão **Importar JSON** carrega
+lançamentos de um arquivo pronto (colado ou aberto) — ver
+[docs/importar-json.md](docs/importar-json.md).
 | ICMS ST, ISS, PIS/COFINS | 🕓 roadmap — adicionar em `mapeamento.json` |
 
 ### 2. Orçamento (Notas Fiscais de Despesa)

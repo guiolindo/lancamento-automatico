@@ -6,6 +6,46 @@ Histórico de builds do **Auto Conferi**. Cada entrada corresponde a um
 Formato: `## build-N — título` seguido de bullets curtos. Do mais novo
 para o mais antigo.
 
+## build-133 — Guia DAE ICMS + DIFAL e botão "Importar JSON"
+
+Dois pedidos do operador, no Operador Financeiro:
+
+**1. Novo imposto `ICMS_DIFAL`** — guia DAE Bahia de ICMS Regime Normal
+em que a mesma guia vira **2 lançamentos**: espécie `ICMS` e espécie
+`ICMSDF`. A divisão vem de anotação à mão no papel ("icms - …",
+"difal - …").
+- Pessoa 83387 (Governo do Estado da Bahia).
+- Filial pelo **CNPJ** da guia (`cnpjs_filiais.json`) — o município
+  sozinho não separa Feira de Santana I, II e CD. `montar_lancamentos`
+  passa a aceitar `cnpj` em qualquer linha; sem CNPJ cai no nome, como
+  antes.
+- Observação = texto literal da "Especificação da receita", via novo
+  placeholder `{descricao}`.
+- Nova flag de imposto `validar_total`: ICMS + DIFAL tem que bater com o
+  "Total a recolher". Se não bater, **nada é lançado**
+  (`TotalNaoConfereError`, mensagem em PT-BR com o detalhe da
+  diferença). Necessário porque o Executar do Operador lança todas as
+  linhas da tabela, sem filtrar por status.
+- Prompt Gemini `PROMPT_ICMS_DIFAL`: 1 linha por guia (ignora a 2ª
+  via), lê a divisão manuscrita, ignora outras anotações (nomes,
+  "PG 09/12"), devolve `valores` vazio se não houver divisão.
+
+**2. Botão "Importar JSON"** ao lado de "Extrair dados": cola ou abre
+um arquivo `.json`/`.txt` com lançamentos prontos (mesmo formato da
+extração do Gemini + chave `imposto`). Datas continuam vindo do painel.
+Validação em `src/core/importacao_json.py` (JSON malformado, imposto
+inexistente, coluna com nome errado, valor não numérico → erro na
+própria janela). Formato em `docs/importar-json.md`.
+
+`AGENTS.md` ganhou o protocolo pra agentes gerarem esse JSON a partir
+de foto enviada no chat (perguntar o tipo, conferir somas, validar
+rodando o código, nunca commitar dados reais).
+
+`cnpj_utils.carregar_cnpjs_filiais()` agora é o único leitor de
+`cnpjs_filiais.json` (o Orçamento usava uma cópia própria).
+
+Suite pytest: 81 → 104.
+
 ## build-132 — TAP/DL: Nº documento concatena ANO + Nº recibo
 
 Novo erro reportado pelo operador: o TOTVS espera o campo "Número do

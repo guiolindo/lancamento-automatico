@@ -395,6 +395,15 @@ class MainWindow(QMainWindow):
         self._label_arquivo.setMinimumWidth(80)
         row1.addWidget(self._label_arquivo, 1)
 
+        self._btn_importar = QPushButton("Importar JSON")
+        self._btn_importar.setProperty("ghost", True)
+        self._btn_importar.setToolTip(
+            "Carregar lançamentos de um arquivo JSON pronto (colado ou aberto), "
+            "sem passar pelo Gemini. As datas vêm do painel abaixo."
+        )
+        self._btn_importar.clicked.connect(self._importar_json)
+        row1.addWidget(self._btn_importar)
+
         self._btn_extrair = QPushButton("Extrair dados")
         self._btn_extrair.setProperty("primary", True)
         self._btn_extrair.setMinimumWidth(150)
@@ -865,6 +874,8 @@ class MainWindow(QMainWindow):
             return
 
         self._btn_extrair.setEnabled(False)
+
+        self._btn_importar.setEnabled(False)
         self._set_status_revisao("andamento", "Extraindo…")
 
         def _to_date(q):
@@ -900,6 +911,45 @@ class MainWindow(QMainWindow):
         self._worker_extracao = worker
         thread.start()
 
+    def _importar_json(self) -> None:
+        """Mesmo destino da extração (_on_extraido), mas os dados vêm de
+        um JSON colado/aberto em vez do Gemini."""
+        from ..core.gemini_client import TotalNaoConfereError, montar_lancamentos
+        from .importar_json_dialog import ImportarJsonDialog
+
+        dlg = ImportarJsonDialog(self.mapping, self)
+        dlg.setStyleSheet(qss(self._tema))
+        if not dlg.exec() or dlg.resultado is None:
+            return
+        imposto, extracao = dlg.resultado
+
+        idx = self._combo_imposto.findText(imposto.chave)
+        if idx >= 0:
+            self._combo_imposto.setCurrentIndex(idx)
+
+        def _to_date(q):
+            d = q.toPython()
+            return date(d.year, d.month, d.day)
+
+        try:
+            lancamentos, nao_resolvidas = montar_lancamentos(
+                extracao, imposto, self.mapping,
+                _to_date(self._date_emissao.date()),
+                data_contabilizacao=_to_date(self._date_contabil.date()),
+                vencimento=_to_date(self._date_vencimento.date()),
+            )
+        except TotalNaoConfereError as e:
+            self._set_status_revisao("falha", "Valores não conferem")
+            QMessageBox.critical(self, "Valores não conferem", str(e))
+            return
+
+        self._log_line(
+            f"OK JSON importado ({imposto.chave}): {len(lancamentos)} lançamento(s)"
+        )
+        for linha in nao_resolvidas:
+            self._log_line(f"[!] Filial não resolvida: {linha.filial_documento or '?'}")
+        self._on_extraido(lancamentos, nao_resolvidas)
+
     def _set_status_revisao(self, badge: str, texto: str) -> None:
         self._label_status_revisao.setProperty("badge", badge)
         self._label_status_revisao.setText(texto)
@@ -911,6 +961,7 @@ class MainWindow(QMainWindow):
 
     def _on_extraido(self, lancamentos: list, nao_resolvidas: list) -> None:
         self._btn_extrair.setEnabled(True)
+        self._btn_importar.setEnabled(True)
         self._lancamentos = lancamentos
         self._tabela.carregar(lancamentos)
         total = sum(l.valor for l in lancamentos)
@@ -954,6 +1005,7 @@ class MainWindow(QMainWindow):
 
     def _on_erro_extracao(self, msg: str) -> None:
         self._btn_extrair.setEnabled(True)
+        self._btn_importar.setEnabled(True)
         self._set_status_revisao("falha", "Falha na extração")
         QMessageBox.critical(self, "Erro na extração", msg)
 
@@ -982,6 +1034,7 @@ class MainWindow(QMainWindow):
 
         self._btn_executar.setEnabled(False)
         self._btn_extrair.setEnabled(False)
+        self._btn_importar.setEnabled(False)
         self._btn_cancelar.setVisible(True)
         self._progress.setVisible(True)
         self._set_status_revisao("andamento", "Executando…")
@@ -1047,6 +1100,7 @@ class MainWindow(QMainWindow):
     def _on_lote_finalizado(self, sucessos: int, falhas: int) -> None:
         self._btn_executar.setEnabled(True)
         self._btn_extrair.setEnabled(True)
+        self._btn_importar.setEnabled(True)
         self._btn_cancelar.setVisible(False)
         self._progress.setVisible(False)
         # Rede de segurança (build-126): converte EM_ANDAMENTO residual
@@ -1081,6 +1135,7 @@ class MainWindow(QMainWindow):
     def _on_erro_lote(self, msg: str) -> None:
         self._btn_executar.setEnabled(True)
         self._btn_extrair.setEnabled(True)
+        self._btn_importar.setEnabled(True)
         self._btn_cancelar.setVisible(False)
         self._progress.setVisible(False)
         self._set_status_revisao("falha", "Erro no lote")

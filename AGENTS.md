@@ -41,6 +41,32 @@ aponta pra ela. A regra é: **leia só o que a tarefa exige**, não os
 | Chamar Gemini | `src/core/gemini_client.py` — SEMPRE via `_post_gemini()` (build-124: header em vez de query param, tradução de erro pra PT-BR) |
 | Empacotar .exe | `build/build.py` + `ARCHITECTURE.md` §5 |
 | Ler um build antigo | `CHANGELOG.md` (build-N título curto) → grep no código pelo número do build |
+| **Usuário mandou foto/scan de documento no chat** | Seção "Gerar JSON de importação" abaixo → `docs/importar-json.md` |
+
+## Gerar JSON de importação (foto/scan enviado no chat)
+
+O operador manda a foto ou o PDF escaneado de um documento no chat e
+quer de volta um JSON pra colar no botão **Importar JSON** do app (ver
+`docs/importar-json.md`). Protocolo:
+
+1. **Pergunte primeiro "isso é de quê?"** — qual imposto/tipo de
+   lançamento. Não adivinhe pelo visual. Só gere JSON pra tipos que
+   existem em `src/config/mapeamento.json` (`impostos`); tipo novo =
+   primeiro implementar o imposto (código + teste), depois o JSON.
+2. Siga as regras do tipo em `docs/importar-json.md` (filial pelo CNPJ
+   via `src/config/cnpjs_filiais.json`, colunas exatas, de onde vem
+   cada valor).
+3. **Confira as contas antes de entregar**: a soma das colunas tem que
+   bater com o total do documento. Se não bater ou um número estiver
+   ilegível, diga qual e pergunte — nunca chute um dígito.
+4. **Valide o JSON rodando o código do app**, não só no olho:
+   `ler_importacao()` + `montar_lancamentos()` com o
+   `mapeamento.json` do repo. Mostre ao operador o resumo (filial,
+   espécie, valor de cada lançamento).
+5. Entregue o JSON no chat (bloco de código) e como arquivo. **Sem
+   datas** — o operador escolhe no painel.
+6. **Nunca commite** o JSON real nem a foto: são dados fiscais da
+   empresa. Testes e docs usam valores fictícios.
 
 ## Nunca faça isto
 
@@ -76,9 +102,10 @@ src/
     settings_store.py        settings.json + DPAPI da chave Gemini + migração de delays
     mapping.py               MappingRepository (mapeamento.json + fuzzy match filiais)
     models.py                dataclasses: Filial, Imposto, Lancamento, NotaDespesa, Status*
-    cnpj_utils.py            validação CNPJ tomador (3 níveis: exato/raiz/outra empresa)
+    cnpj_utils.py            CNPJ: carregar cnpjs_filiais.json + validação do tomador (3 níveis)
+    importacao_json.py       lê/valida o JSON do botão "Importar JSON" (build-133)
     keyboard_utils.py        digitação Windows: ASCII → pyautogui, unicode → clipboard+Ctrl+V
-    gemini_client.py         REST Gemini (POST via _post_gemini) + tradução de erros PT-BR
+    gemini_client.py         REST Gemini (POST via _post_gemini) + tradução de erros PT-BR + montar_lancamentos
     rpa_totvs.py             RPA Operador Financeiro
     rpa_orcamento.py         RPA Orçamento (Nota/Financeiro/Contab)
     visao_totvs.py           visão computacional Operador (auto-detecta 11 campos)
@@ -92,6 +119,7 @@ src/
     splash.py                splash inicial
     calibracao_dialog.py     calibração manual dos campos (backup pra visão)
     depara_dialog.py         editor de mapeamento.json
+    importar_json_dialog.py  janela "Importar JSON" (colar/abrir arquivo)
     setup_dialog.py          primeira configuração (chave Gemini)
     hud_execucao.py          HUD compacto em execução mono-monitor
     theme.py                 QSS (temas escuro/claro)

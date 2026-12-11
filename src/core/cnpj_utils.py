@@ -1,11 +1,37 @@
 """
-Utilitários puros de CNPJ. Nada de UI, nada de I/O. Existe pra ser
-fácil de testar (não precisa Qt/pyautogui no import).
+Utilitários de CNPJ. Nada de UI — fácil de testar (não precisa
+Qt/pyautogui no import).
 """
 
 from __future__ import annotations
 
+import json
+import sys
 from enum import Enum
+from pathlib import Path
+
+
+def so_digitos(texto) -> str:
+    return "".join(c for c in str(texto or "") if c.isdigit())
+
+
+def carregar_cnpjs_filiais() -> dict:
+    """Lê `cnpjs_filiais.json` (CNPJ 14 dígitos → {codigo, nome, ...}).
+    Procura ao lado do .exe primeiro (o operador pode editar sem
+    recompilar), depois no código-fonte."""
+    exe_dir = Path(sys.argv[0]).resolve().parent
+    candidatos = [
+        exe_dir / "cnpjs_filiais.json",
+        exe_dir / "config" / "cnpjs_filiais.json",
+        Path(__file__).resolve().parent.parent / "config" / "cnpjs_filiais.json",
+    ]
+    for c in candidatos:
+        if c.exists():
+            with open(c, "r", encoding="utf-8") as f:
+                return json.load(f).get("cnpjs", {})
+    from .logger import log
+    log.error("cnpjs_filiais.json não encontrado em nenhum caminho")
+    return {}
 
 
 class TomadorMatch(str, Enum):

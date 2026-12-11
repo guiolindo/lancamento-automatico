@@ -73,6 +73,7 @@ class MappingRepository:
                 pessoa_por_filial=bool(cfg.get("pessoa_por_filial", False)),
                 especie_por_coluna=dict(cfg.get("especie_por_coluna", {})),
                 observacao_por_coluna=dict(cfg.get("observacao_por_coluna", {})),
+                validar_total=bool(cfg.get("validar_total", False)),
             )
 
         log.info("Mapeamento carregado: %d filiais, %d impostos",

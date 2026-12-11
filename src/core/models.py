@@ -60,6 +60,10 @@ class Imposto:
     # → cada coluna vira lançamento com observação própria.
     # Fallback: `observacao_template`.
     observacao_por_coluna: dict = field(default_factory=dict)
+    # `validar_total: True` → a soma dos valores de cada linha tem que
+    # bater com `total_filial` (ex.: ICMS + DIFAL = total da guia DAE).
+    # Se não bater, a extração inteira é recusada.
+    validar_total: bool = False
 
 
 @dataclass

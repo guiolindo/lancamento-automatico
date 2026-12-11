@@ -69,8 +69,8 @@ class ExtracaoWorker(QObject):
             # operador (traduzida em _mensagem_para_http/_exception).
             # Se for outra coisa, mostra só uma linha genérica em
             # PT-BR — o traceback vai pro log.
-            from ..core.gemini_client import GeminiError
-            if isinstance(e, GeminiError):
+            from ..core.gemini_client import GeminiError, TotalNaoConfereError
+            if isinstance(e, (GeminiError, TotalNaoConfereError)):
                 self.error.emit(str(e))
             else:
                 self.error.emit("Falha inesperada na extração. Verifica o arquivo e tenta de novo — detalhes técnicos foram registrados no log.")

@@ -38,7 +38,7 @@ def _boot_trace(mensagem: str) -> None:
         pass
 
 
-BUILD_MARKER = "build-132 (TAP/DL — Nº documento no TOTVS passa a ser ANO + Nº recibo concatenados (ex: 2026 + 1205 → 20261205); Gemini extrai os dois separados, app concatena)"
+BUILD_MARKER = "build-133 (Operador Financeiro — guia DAE ICMS + DIFAL (1 guia = 2 lançamentos ICMS/ICMSDF, soma conferida com o total) e botão 'Importar JSON' pra carregar lançamentos de um arquivo pronto)"
 
 
 def main() -> int:

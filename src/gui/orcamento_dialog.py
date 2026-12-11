@@ -104,19 +104,8 @@ class ExtratorNfseThread(QThread):
 
 
 def _carregar_cnpjs_filiais() -> dict:
-    """Localiza cnpjs_filiais.json — mesma pattern do mapeamento."""
-    import sys
-    candidatos = [
-        Path(sys.argv[0]).resolve().parent / "cnpjs_filiais.json",
-        Path(sys.argv[0]).resolve().parent / "config" / "cnpjs_filiais.json",
-        Path(__file__).resolve().parent.parent / "config" / "cnpjs_filiais.json",
-    ]
-    for c in candidatos:
-        if c.exists():
-            with open(c, "r", encoding="utf-8") as f:
-                return json.load(f).get("cnpjs", {})
-    log.error("cnpjs_filiais.json não encontrado em nenhum caminho")
-    return {}
+    from ..core.cnpj_utils import carregar_cnpjs_filiais
+    return carregar_cnpjs_filiais()
 
 
 class OrcamentoPage(QWidget):
