@@ -6,6 +6,22 @@ Histórico de builds do **Auto Conferi**. Cada entrada corresponde a um
 Formato: `## build-N — título` seguido de bullets curtos. Do mais novo
 para o mais antigo.
 
+## build-134 — ICMS + DIFAL: guia sem divisão escrita = tudo ICMS
+
+Regra do operador: quando a guia DAE não tem a divisão anotada à mão,
+o total inteiro é ICMS.
+
+- Nova opção de imposto `coluna_sem_divisao` (ICMS_DIFAL → `"ICMS"`):
+  linha sem nenhum valor (vazio ou tudo zero) e com `total_filial` vira
+  um lançamento só nessa coluna, com o total. Fica no
+  `montar_lancamentos`, então vale pra extração do Gemini e pro JSON
+  importado.
+- JSON de importação aceita `valores` vazio ou ausente nesse caso.
+- Divisão parcial que não fecha com o total continua recusada (é
+  leitura incompleta, não "sem divisão").
+
+Testes 104 → 110.
+
 ## build-133 — Guia DAE ICMS + DIFAL e botão "Importar JSON"
 
 Dois pedidos do operador, no Operador Financeiro:

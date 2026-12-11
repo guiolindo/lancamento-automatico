@@ -97,7 +97,8 @@
         "DIFAL": "ICMSDF"
       },
       "observacao_template": "{descricao}",
-      "validar_total": true
+      "validar_total": true,
+      "coluna_sem_divisao": "ICMS"
     }
   }
 }

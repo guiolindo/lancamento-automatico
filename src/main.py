@@ -38,7 +38,7 @@ def _boot_trace(mensagem: str) -> None:
         pass
 
 
-BUILD_MARKER = "build-133 (Operador Financeiro — guia DAE ICMS + DIFAL (1 guia = 2 lançamentos ICMS/ICMSDF, soma conferida com o total) e botão 'Importar JSON' pra carregar lançamentos de um arquivo pronto)"
+BUILD_MARKER = "build-134 (ICMS + DIFAL — guia sem divisão anotada à mão vira 1 lançamento só, tudo ICMS)"
 
 
 def main() -> int:

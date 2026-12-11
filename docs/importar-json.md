@@ -43,10 +43,13 @@ Executar.
 | `mes_ref`, `ano_ref` | não | Referência (vai pros placeholders da observação). |
 | `linhas[].cnpj` | um dos dois | CNPJ da filial, com ou sem pontuação. Tem prioridade — resolvido por `cnpjs_filiais.json`. |
 | `linhas[].filial_documento` | um dos dois | Nome da filial (fuzzy match no de-para). Usado se não houver CNPJ ou se o CNPJ não estiver cadastrado. |
-| `linhas[].valores` | sim | Uma chave por coluna do imposto (`colunas_tipo_folha`); cada uma vira um lançamento. Coluna com nome errado é recusada. Aceita número (`990869.06`) ou texto BR (`"990.869,06"`). |
+| `linhas[].valores` | sim* | Uma chave por coluna do imposto (`colunas_tipo_folha`); cada uma vira um lançamento. Coluna com nome errado é recusada. Aceita número (`990869.06`) ou texto BR (`"990.869,06"`). |
 | `linhas[].total_filial` | depende | Obrigatório quando o imposto tem `validar_total: true` (ICMS_DIFAL): a soma dos `valores` tem que bater. |
 | `linhas[].descricao` | depende | Vai pra observação quando o template do imposto usa `{descricao}` (ICMS_DIFAL). |
 | `linhas[].documento` | não | Informativo (ex.: Nº de série da guia). Não é usado no lançamento. |
+
+\* Pode faltar (ou vir `{}`) quando o imposto tem `coluna_sem_divisao` e a
+linha traz `total_filial`: o total inteiro vai pra essa coluna.
 
 Validações que recusam o arquivo (mensagem aparece na própria janela):
 JSON malformado, imposto inexistente, sem linhas, coluna desconhecida,
@@ -71,4 +74,8 @@ Uma guia vira **dois lançamentos**:
   (ex.: "ICMS REGIME NORMAL - COMERCIO").
 - `total_filial` = **TOTAL A RECOLHER**. ICMS + DIFAL tem que fechar
   exatamente.
+- **Sem divisão escrita à mão = tudo ICMS**: `valores` vazio (ou
+  omitido) + `total_filial` → um lançamento só, espécie ICMS, com o
+  total da guia. Divisão anotada pela metade que não fecha com o total
+  continua sendo recusada.
 - A guia vem impressa 2× na página (duas vias): é **uma** linha só.

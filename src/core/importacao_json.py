@@ -90,8 +90,13 @@ def ler_importacao(texto: str, mapping: MappingRepository) -> tuple[Imposto, dic
         if not linha.get("cnpj") and not linha.get("filial_documento"):
             raise ImportacaoError(f"{onde}: falta 'cnpj' ou 'filial_documento' pra saber a filial.")
         valores_in = linha.get("valores")
-        if not isinstance(valores_in, dict) or not valores_in:
-            raise ImportacaoError(f"{onde}: falta 'valores' (ex.: {{\"ICMS\": 990869.06}}).")
+        if valores_in is None and imposto.coluna_sem_divisao and linha.get("total_filial") is not None:
+            # Sem divisão: o montar_lancamentos joga o total na coluna padrão.
+            valores_in = {}
+        if not isinstance(valores_in, dict) or (not valores_in and not (
+            imposto.coluna_sem_divisao and linha.get("total_filial") is not None
+        )):
+            raise ImportacaoError(f"{onde}: falta 'valores' (ex.: {{\"ICMS\": 900000.00}}).")
         valores: dict[str, float] = {}
         for col, v in valores_in.items():
             if colunas_ok and col not in colunas_ok:

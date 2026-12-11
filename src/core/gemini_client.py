@@ -304,7 +304,8 @@ Bahia, escaneada ou fotografada. Cada guia vira UMA linha.
   - ICMS + DIFAL TEM que somar exatamente o `total_filial`. O app
     confere e recusa se não bater — então leia os dígitos com cuidado.
   - Se NÃO houver anotação à mão com a divisão, devolva `valores: {{}}`
-    (vazio). NUNCA invente a divisão.
+    (vazio) — o app lança o total inteiro como ICMS. NUNCA invente a
+    divisão.
 - Ignore outras anotações à mão: nomes de pessoas (ex.: "PASSOS"),
   apelidos de loja (ex.: "FSA 2"), "PG 09/12", vistos e assinaturas.
 
@@ -880,6 +881,13 @@ def montar_lancamentos(
             valores={k: float(v or 0) for k, v in valores.items()},
             total_filial=(float(linha["total_filial"]) if linha.get("total_filial") is not None else None),
         )
+
+        # Sem divisão nenhuma → total inteiro na coluna padrão (ICMS_DIFAL:
+        # guia sem anotação à mão é tudo ICMS).
+        sem_divisao = not any(v > 0 for v in linha_obj.valores.values())
+        if (imposto.coluna_sem_divisao and sem_divisao
+                and linha_obj.total_filial and linha_obj.total_filial > 0):
+            linha_obj.valores = {imposto.coluna_sem_divisao: round(linha_obj.total_filial, 2)}
 
         filial: Optional[Filial] = _resolver_filial_da_linha(linha, mapping, cnpjs)
         if filial is None:

@@ -88,10 +88,28 @@ def test_sem_total_recusa(mapping):
         _montar(mapping, _extracao(total_filial=None))
 
 
-def test_sem_divisao_manuscrita_recusa(mapping):
-    """Gemini devolve valores vazios quando não há a anotação à mão."""
+def test_sem_divisao_manuscrita_vira_tudo_icms(mapping):
+    """Regra do operador: guia sem anotação à mão = total inteiro em ICMS.
+    Gemini devolve valores vazios nesse caso."""
+    lancs, _ = _montar(mapping, _extracao(valores={}))
+    assert [(l.especie, l.valor) for l in lancs] == [("ICMS", 1000000.50)]
+
+
+def test_sem_divisao_com_zeros_vira_tudo_icms(mapping):
+    lancs, _ = _montar(mapping, _extracao(valores={"ICMS": 0, "DIFAL": 0}))
+    assert [(l.especie, l.valor) for l in lancs] == [("ICMS", 1000000.50)]
+
+
+def test_sem_divisao_e_sem_total_recusa(mapping):
     with pytest.raises(TotalNaoConfereError):
-        _montar(mapping, _extracao(valores={}))
+        _montar(mapping, _extracao(valores={}, total_filial=None))
+
+
+def test_divisao_parcial_que_nao_fecha_continua_recusando(mapping):
+    """Só o ICMS anotado (sem DIFAL) e não bate com o total: não é
+    'sem divisão', é leitura errada/incompleta — recusa."""
+    with pytest.raises(TotalNaoConfereError):
+        _montar(mapping, _extracao(valores={"ICMS": 900000.00}))
 
 
 def test_cnpj_desconhecido_cai_no_nome(mapping):

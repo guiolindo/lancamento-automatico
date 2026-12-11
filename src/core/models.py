@@ -64,6 +64,10 @@ class Imposto:
     # bater com `total_filial` (ex.: ICMS + DIFAL = total da guia DAE).
     # Se não bater, a extração inteira é recusada.
     validar_total: bool = False
+    # Coluna que recebe o total inteiro quando a linha não traz divisão
+    # nenhuma (valores vazios/zerados). ICMS_DIFAL: guia sem anotação à
+    # mão é 100% ICMS.
+    coluna_sem_divisao: Optional[str] = None
 
 
 @dataclass

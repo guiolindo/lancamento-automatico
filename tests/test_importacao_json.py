@@ -91,6 +91,30 @@ def test_sem_linhas(mapping):
         ler_importacao(json.dumps(_doc(linhas=[])), mapping)
 
 
+@pytest.mark.parametrize("valores", [None, {}])
+def test_sem_divisao_importa_como_tudo_icms(mapping, valores):
+    from datetime import date
+    from src.core.gemini_client import montar_lancamentos
+    doc = _doc()
+    if valores is None:
+        del doc["linhas"][0]["valores"]
+    else:
+        doc["linhas"][0]["valores"] = valores
+    imposto, extracao = ler_importacao(json.dumps(doc), mapping)
+    d = date(2026, 12, 9)
+    lancs, _ = montar_lancamentos(extracao, imposto, mapping, d,
+                                  cnpjs={"28548486003646": {"codigo": 31}})
+    assert [(l.especie, l.valor) for l in lancs] == [("ICMS", 1000000.50)]
+
+
+def test_sem_valores_e_sem_total_recusa(mapping):
+    doc = _doc()
+    del doc["linhas"][0]["valores"]
+    del doc["linhas"][0]["total_filial"]
+    with pytest.raises(ImportacaoError, match="falta 'valores'"):
+        ler_importacao(json.dumps(doc), mapping)
+
+
 def test_coluna_com_nome_errado(mapping):
     """Erro de digitação na chave não pode virar lançamento silencioso."""
     doc = _doc()
