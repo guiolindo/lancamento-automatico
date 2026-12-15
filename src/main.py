@@ -38,7 +38,7 @@ def _boot_trace(mensagem: str) -> None:
         pass
 
 
-BUILD_MARKER = "build-134 (ICMS + DIFAL — guia sem divisão anotada à mão vira 1 lançamento só, tudo ICMS)"
+BUILD_MARKER = "build-135 (rede da empresa — HTTPS verificado pelos certificados do Windows; corrige CERTIFICATE_VERIFY_FAILED no Gemini e no auto-update)"
 
 
 def main() -> int:
@@ -97,6 +97,14 @@ def main() -> int:
     log.info("=" * 60)
     log.info("APP INICIADO — %s", BUILD_MARKER)
     log.info("=" * 60)
+
+    # O launcher já liga isso no .exe; aqui cobre o `python -m src.main`.
+    from .core.tls import usar_certificados_do_sistema
+    ligou, motivo = usar_certificados_do_sistema()
+    if ligou:
+        log.info("TLS: verificação pelos certificados do sistema (truststore)")
+    else:
+        log.warning("TLS: segue com certifi — %s", motivo)
 
     _boot_trace("importando core.mapping/settings")
     from .core.mapping import MappingRepository

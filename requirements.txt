@@ -21,6 +21,9 @@ pygetwindow==0.0.9
 # grpc/protobuf/urllib3 novas versões também dão problemas em standalone builds.
 certifi==2024.7.4
 requests==2.32.3
+# Verificação HTTPS pelo repositório de certificados do Windows — a rede da
+# empresa faz inspeção de HTTPS com certificado próprio (ver src/core/tls.py).
+truststore==0.10.4
 urllib3==2.2.3
 
 # Empacotamento (opcional em runtime; necessário só para build/build.py)

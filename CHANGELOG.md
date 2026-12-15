@@ -6,6 +6,29 @@ Histórico de builds do **Auto Conferi**. Cada entrada corresponde a um
 Formato: `## build-N — título` seguido de bullets curtos. Do mais novo
 para o mais antigo.
 
+## build-135 — HTTPS pelos certificados do Windows
+
+Erro em produção: toda extração falhava com `SSLError:
+CERTIFICATE_VERIFY_FAILED: self-signed certificate in certificate chain`
+(Gemini; o auto-update também já mostrava isso no log). A rede da empresa
+faz inspeção de HTTPS e reassina as conexões com um certificado raiz
+próprio, instalado pelo TI no Windows. O Chrome confia; o Python não,
+porque usava só a lista embutida do `certifi`.
+
+- `src/core/tls.py`: liga o `truststore`, que faz o `ssl` do Python (e o
+  `requests`) verificar pelo repositório de certificados do Windows. A
+  verificação continua ligada — o app confia no mesmo que o Windows. Não
+  contorna bloqueio do TI.
+- Chamado no começo do `launcher.py` (antes de auto-recovery, updater e
+  Gemini) e no `src/main.py` (pra `python -m src.main`). Se falhar, o app
+  segue com o `certifi` como antes; o resultado vai pro `boot_trace.log`.
+- `truststore==0.10.4` no requirements e `--include-package=truststore`
+  no build Nuitka.
+- Reproduzido num ambiente com proxy de certificado próprio: sem o
+  truststore, o mesmo erro; com ele, a conexão passa.
+
+Testes 110 → 113.
+
 ## build-134 — ICMS + DIFAL: guia sem divisão escrita = tudo ICMS
 
 Regra do operador: quando a guia DAE não tem a divisão anotada à mão,

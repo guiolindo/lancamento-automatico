@@ -128,7 +128,7 @@ PT-BR, sem stack trace, sem JSON, sem inglês. Tabela:
 | "Limite de uso do Gemini atingido…" | HTTP 429 — cota grátis são ~15 pedidos/min. Rajada grande de lote passou do limite. | Espera 1 minuto. Ou usa outra chave (outro Google account). |
 | "Google fora do ar temporariamente." | HTTP 500/502/503/504. | Tenta de novo em 30s. |
 | "O Gemini rejeitou o arquivo…" | HTTP 400 — PDF corrompido, imagem muito grande, formato inesperado. | Reabre o arquivo, converte pra PDF se for outra coisa. |
-| "Não consegui verificar o certificado HTTPS…" | Antivírus/proxy corporativo interceptando (`SSLError`). | Chama o TI e pede pra liberar `generativelanguage.googleapis.com`. |
+| "Não consegui verificar o certificado HTTPS…" | Inspeção de HTTPS da rede (`SSLError`). Desde o build-135 o app verifica pelos certificados do Windows, então só aparece se o certificado da inspeção **não** estiver instalado no Windows dessa máquina. | Pede pro TI instalar o certificado raiz da inspeção de HTTPS no Windows (o mesmo que faz o Chrome funcionar). `boot_trace.log` mostra `tls: certificados do Windows ativos` se a correção ligou. |
 | "Google não respondeu no tempo…" | `ConnectTimeout` — internet lenta na hora, ou a máquina não consegue sair. | Verifica a internet. |
 | "Gemini demorou mais que 3 minutos…" | `ReadTimeout` — PDF muito grande (mais de 50 páginas). | Divide o PDF em partes menores. |
 | "Sem conexão com o Google." | `ConnectionError` — sem rede, DNS bloqueado. | Cabo/wifi, ou TI liberar o domínio. |

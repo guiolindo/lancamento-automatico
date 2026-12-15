@@ -128,6 +128,8 @@ def run() -> int:
         "--include-package=idna",
         "--include-package=urllib3",
         "--include-package=requests",
+        # Import condicional por SO (truststore._windows) — incluir explícito.
+        "--include-package=truststore",
         "--include-package=cv2",
         "--include-package=numpy",
         "--include-package=mss",

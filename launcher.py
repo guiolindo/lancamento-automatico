@@ -595,6 +595,17 @@ def main() -> int:
             _aviso_ja_aberto()
         return 0
 
+    # Antes de qualquer HTTPS (auto-recovery, updater, Gemini): verificar
+    # certificados pelo repositório do Windows. Sem isso, a inspeção de
+    # HTTPS da rede da empresa derruba toda conexão. Ver src/core/tls.py.
+    try:
+        from src.core.tls import usar_certificados_do_sistema
+        ligou, motivo = usar_certificados_do_sistema()
+        _boot_trace("tls: certificados do Windows ativos" if ligou
+                    else f"tls: segue com certifi ({motivo})")
+    except Exception as e:  # noqa: BLE001
+        _boot_trace(f"tls: falhou ({e}) — segue com certifi")
+
     try:
         _boot_trace("verificando update pendente")
         try:
