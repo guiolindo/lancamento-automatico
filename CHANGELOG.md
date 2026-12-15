@@ -6,6 +6,22 @@ Histórico de builds do **Auto Conferi**. Cada entrada corresponde a um
 Formato: `## build-N — título` seguido de bullets curtos. Do mais novo
 para o mais antigo.
 
+## build-137 — Gemini: modelo padrão conferido e centralizado
+
+Conferido na lista oficial de modelos (dez/2026): `gemini-3.5-flash-lite`
+continua sendo o Flash-Lite estável mais novo, indicado pra leitura de
+documentos, sem data de desligamento. Mantido.
+
+- `MODELO_PADRAO` em `gemini_client.py`, usado pelo cliente e pelas duas
+  telas. Antes o Orçamento e o `GeminiClient` ainda tinham
+  `gemini-2.5-flash-lite` como reserva (só valia se a configuração não
+  tivesse modelo, mas o 2.5 agora é restrito a contas antigas).
+- Migração automática de modelos antigos ganhou `gemini-2.5-pro`
+  (desligado em 01/12/2026) e `gemini-3.1-flash-lite` (desliga em
+  07/05/2027) → `gemini-3.5-flash-lite`.
+- Teste garante que o default do `settings_store` e o `MODELO_PADRAO`
+  não divergem.
+
 ## build-136 — Orçamento: "Importar JSON" pros recibos TAP/DL
 
 Pedido do operador: poder mandar o JSON das notas TAP pronto, como já

@@ -123,3 +123,13 @@ def test_gemini_error_preserva_causa_no_from():
     except GeminiError as e:
         assert "AQ.Ab8" not in str(e)
         assert isinstance(e.__cause__, requests.exceptions.SSLError)
+
+
+def test_modelo_padrao_unico():
+    """settings_store não importa gemini_client (evita requests no boot),
+    então o default fica duplicado lá — este teste impede que divirjam."""
+    import inspect
+    from src.core.gemini_client import MODELO_PADRAO, GeminiClient
+    from src.core.settings_store import DEFAULTS
+    assert DEFAULTS["gemini_model"] == MODELO_PADRAO
+    assert inspect.signature(GeminiClient.__init__).parameters["model"].default == MODELO_PADRAO

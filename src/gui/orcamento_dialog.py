@@ -415,7 +415,8 @@ class OrcamentoPage(QWidget):
         self._btn_extrair.setText("Extraindo…")
         self._btn_executar.setEnabled(False)
         self._lbl_status.setText("Enviando PDF pro Gemini…")
-        modelo = self.settings.get("gemini_model", "gemini-2.5-flash-lite")
+        from ..core.gemini_client import MODELO_PADRAO
+        modelo = self.settings.get("gemini_model", MODELO_PADRAO)
 
         template_chave = self._combo_forn.currentData()
         template = self._templates.get(template_chave) or {}

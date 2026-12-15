@@ -37,7 +37,7 @@ DEFAULTS: dict[str, Any] = {
     # gemini_api_key_enc (base64 do DPAPI). Se aparecer plain,
     # _migrar_chave_gemini abaixo transfere e apaga. Ver secret_store.
     "gemini_api_key_enc": "",
-    "gemini_model": "gemini-3.5-flash-lite",
+    "gemini_model": "gemini-3.5-flash-lite",  # = gemini_client.MODELO_PADRAO (teste garante)
     "delays": {
         # Delays enxutos v2 — visão computacional já entrega click preciso,
         # não precisa mais de folga generosa. Se algum PC ficar rápido demais
@@ -110,6 +110,8 @@ class SettingsStore:
             "gemini-2.0-flash-exp": "gemini-3.5-flash-lite",
             "gemini-2.5-flash-lite": "gemini-3.5-flash-lite",
             "gemini-2.5-flash": "gemini-3.5-flash-lite",
+            "gemini-2.5-pro": "gemini-3.5-flash-lite",         # desligado em 01/12/2026
+            "gemini-3.1-flash-lite": "gemini-3.5-flash-lite",  # desliga em 07/05/2027
             "gemini-1.0-pro": "gemini-3.5-flash-lite",
             "gemini-pro": "gemini-3.5-flash-lite",
             "gemini-pro-vision": "gemini-3.5-flash-lite",

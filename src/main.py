@@ -38,7 +38,7 @@ def _boot_trace(mensagem: str) -> None:
         pass
 
 
-BUILD_MARKER = "build-136 (Orçamento — botão 'Importar JSON' pros recibos TAP/DL, mesmo destino da extração do Gemini)"
+BUILD_MARKER = "build-137 (Gemini — modelo padrão conferido no site oficial (gemini-3.5-flash-lite, atual) e centralizado numa constante)"
 
 
 def main() -> int:

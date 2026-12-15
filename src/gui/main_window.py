@@ -13,6 +13,7 @@ from PySide6.QtWidgets import (
 from . import icons as _icons
 
 from ..core import calibracao as calib_store
+from ..core.gemini_client import MODELO_PADRAO
 from ..core.logger import log
 from ..core.mapping import MappingRepository
 from ..core.models import Imposto, Lancamento
@@ -889,7 +890,7 @@ class MainWindow(QMainWindow):
         worker = ExtracaoWorker(
             arquivo=self._arquivo_selecionado,
             api_key=api_key,
-            modelo=self.settings.get("gemini_model", "gemini-3.5-flash-lite"),
+            modelo=self.settings.get("gemini_model", MODELO_PADRAO),
             imposto=self._imposto_atual(),
             mapping=self.mapping,
             data_emissao=emissao,

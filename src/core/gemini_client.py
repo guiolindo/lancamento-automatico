@@ -21,6 +21,10 @@ from .models import Filial, Imposto, Lancamento, LinhaExtracao, StatusLancamento
 
 API_BASE = "https://generativelanguage.googleapis.com/v1beta"
 
+# Modelo padrão — único lugar. Conferido em dez/2026 na lista oficial: Flash-Lite
+# estável mais novo, indicado pra leitura de documentos, sem data de desligamento.
+MODELO_PADRAO = "gemini-3.5-flash-lite"
+
 _MIME_POR_EXTENSAO = {
     ".jpg": "image/jpeg",
     ".jpeg": "image/jpeg",
@@ -365,7 +369,7 @@ def _construir_catalogo(mapping: MappingRepository) -> str:
 
 
 class GeminiClient:
-    def __init__(self, api_key: str, model: str = "gemini-2.5-flash-lite"):
+    def __init__(self, api_key: str, model: str = MODELO_PADRAO):
         if not api_key:
             raise ValueError("Chave da API Gemini não configurada")
         log.info("GeminiClient: inicializando (REST puro, sem gRPC)")
