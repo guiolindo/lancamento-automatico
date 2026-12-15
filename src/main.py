@@ -38,7 +38,7 @@ def _boot_trace(mensagem: str) -> None:
         pass
 
 
-BUILD_MARKER = "build-135 (rede da empresa — HTTPS verificado pelos certificados do Windows; corrige CERTIFICATE_VERIFY_FAILED no Gemini e no auto-update)"
+BUILD_MARKER = "build-136 (Orçamento — botão 'Importar JSON' pros recibos TAP/DL, mesmo destino da extração do Gemini)"
 
 
 def main() -> int:

@@ -51,8 +51,10 @@ quer de volta um JSON pra colar no botão **Importar JSON** do app (ver
 
 1. **Pergunte primeiro "isso é de quê?"** — qual imposto/tipo de
    lançamento. Não adivinhe pelo visual. Só gere JSON pra tipos que
-   existem em `src/config/mapeamento.json` (`impostos`); tipo novo =
-   primeiro implementar o imposto (código + teste), depois o JSON.
+   existem: Operador Financeiro = `impostos` em
+   `src/config/mapeamento.json`; Orçamento = templates de recibo em
+   `src/config/mapeamento_orcamento.json` (TAP, DL). Tipo novo =
+   primeiro implementar (código + teste), depois o JSON.
 2. Siga as regras do tipo em `docs/importar-json.md` (filial pelo CNPJ
    via `src/config/cnpjs_filiais.json`, colunas exatas, de onde vem
    cada valor).
@@ -60,8 +62,9 @@ quer de volta um JSON pra colar no botão **Importar JSON** do app (ver
    bater com o total do documento. Se não bater ou um número estiver
    ilegível, diga qual e pergunte — nunca chute um dígito.
 4. **Valide o JSON rodando o código do app**, não só no olho:
-   `ler_importacao()` + `montar_lancamentos()` com o
-   `mapeamento.json` do repo. Mostre ao operador o resumo (filial,
+   Operador: `ler_importacao()` + `montar_lancamentos()`; Orçamento:
+   `ler_importacao_orcamento()` + `OrcamentoPage._converter_recibos()`
+   (precisa PySide6 com `QT_QPA_PLATFORM=offscreen`). Mostre ao operador o resumo (filial,
    espécie, valor de cada lançamento).
 5. Entregue o JSON no chat (bloco de código) e como arquivo. **Sem
    datas** — o operador escolhe no painel.

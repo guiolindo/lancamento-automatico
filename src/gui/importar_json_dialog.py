@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Any, Callable
 
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import (
@@ -8,9 +9,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout, QWidget,
 )
 
-from ..core.importacao_json import ImportacaoError, ler_importacao
-from ..core.mapping import MappingRepository
-from ..core.models import Imposto
+from ..core.importacao_json import ImportacaoError
 
 
 class ImportarJsonDialog(QDialog):
@@ -18,13 +17,18 @@ class ImportarJsonDialog(QDialog):
     antes de fechar. Erro de validação aparece dentro da própria janela —
     o operador corrige e tenta de novo sem perder o texto colado."""
 
-    def __init__(self, mapping: MappingRepository, parent: QWidget | None = None):
+    def __init__(
+        self,
+        ler: Callable[[str], Any],
+        parent: QWidget | None = None,
+        exemplo: str = "",
+    ):
         super().__init__(parent)
         self.setWindowTitle("Importar lançamentos")
         self.setModal(True)
         self.setMinimumSize(640, 480)
-        self._mapping = mapping
-        self.resultado: tuple[Imposto, dict] | None = None
+        self._ler = ler
+        self.resultado: Any = None
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(24, 20, 24, 20)
@@ -36,8 +40,7 @@ class ImportarJsonDialog(QDialog):
 
         desc = QLabel(
             "Cole abaixo o conteúdo do arquivo JSON ou abra o arquivo. "
-            "As datas de emissão, contábil e vencimento vêm do painel "
-            "principal, não do arquivo."
+            "As datas vêm do painel da tela, não do arquivo."
         )
         desc.setWordWrap(True)
         desc.setProperty("muted", True)
@@ -47,7 +50,7 @@ class ImportarJsonDialog(QDialog):
         fonte = QFont("Consolas")
         fonte.setStyleHint(QFont.Monospace)
         self._texto.setFont(fonte)
-        self._texto.setPlaceholderText('{\n  "formato": "auto-conferi",\n  "imposto": "ICMS_DIFAL",\n  "linhas": [ ... ]\n}')
+        self._texto.setPlaceholderText(exemplo)
         layout.addWidget(self._texto, 1)
 
         self._erro = QLabel("")
@@ -90,7 +93,7 @@ class ImportarJsonDialog(QDialog):
 
     def _importar(self) -> None:
         try:
-            self.resultado = ler_importacao(self._texto.toPlainText(), self._mapping)
+            self.resultado = self._ler(self._texto.toPlainText())
         except ImportacaoError as e:
             self._mostrar_erro(str(e))
             return

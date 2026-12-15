@@ -6,6 +6,31 @@ Histórico de builds do **Auto Conferi**. Cada entrada corresponde a um
 Formato: `## build-N — título` seguido de bullets curtos. Do mais novo
 para o mais antigo.
 
+## build-136 — Orçamento: "Importar JSON" pros recibos TAP/DL
+
+Pedido do operador: poder mandar o JSON das notas TAP pronto, como já
+dá no Operador Financeiro.
+
+- Botão **Importar JSON** na tela Orçamento, ao lado de "Extrair notas
+  do PDF". JSON com `template` (TAP/DL) + `notas` no mesmo formato que o
+  Gemini devolve; muda o combo de fornecedor e cai no mesmo ponto da
+  extração (`_carregar_itens`, separado de `_on_extraido`). Datas vêm do
+  painel.
+- `ler_importacao_orcamento()` em `core/importacao_json.py`; a
+  normalização de cada recibo virou `normalizar_recibo()`, usada pelo
+  Gemini e pela importação — os dois caminhos tratam os dados igual.
+- JSON colado na tela errada (Operador ↔ Orçamento) dá mensagem dizendo
+  onde importar.
+- `ImportarJsonDialog` virou genérico (recebe a função de leitura).
+- `_converter_recibos` lê o vencimento do campo da tela sempre (antes
+  dependia de o campo estar visível na hora).
+- Por enquanto só templates de recibo; OTIMO/PLUXEE/DAE dão aviso.
+- Verificado rodando a classe real da tela (Qt offscreen) com JSON
+  fictício: Nº concatenado, emissão mais antiga, vencimento da tela,
+  filial pelo CNPJ tomador, prestador errado ignorado.
+
+Testes 113 → 123.
+
 ## build-135 — HTTPS pelos certificados do Windows
 
 Erro em produção: toda extração falhava com `SSLError:

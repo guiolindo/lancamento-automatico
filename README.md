@@ -67,6 +67,9 @@ TOTVS. Cada fornecedor recorrente vira um **template** em
 | Pluxee Frota e Combustível (vale-combustível, NFS-e) | ✅ | Extrai CNPJ prestador (valida contra template) + rabisco a caneta via Gemini Vision; resolve emissão pelo CNPJ tomador e destino pelo rabisco (fuzzy match contra aliases) |
 | Outros fornecedores recorrentes | 🕓 roadmap — novo entry em `mapeamento_orcamento.json` |
 
+Recibos TAP/DL também podem entrar pelo botão **Importar JSON** (ver
+[docs/importar-json.md](docs/importar-json.md)).
+
 Fluxo idêntico ao módulo principal:
 1. Combo → escolhe fornecedor.
 2. Arrasta PDF (pode ter várias notas na mesma folha — Gemini deduplica).

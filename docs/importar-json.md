@@ -1,6 +1,7 @@
 # Importar lançamentos por JSON
 
-Botão **Importar JSON** no Operador Financeiro, ao lado de "Extrair dados".
+Botão **Importar JSON** no Operador Financeiro (ao lado de "Extrair dados")
+e no Orçamento (ao lado de "Extrair notas do PDF").
 Carrega lançamentos de um arquivo pronto (colado na janela ou aberto do
 disco, `.json` ou `.txt`) **sem passar pelo Gemini**. Serve pra quando o
 JSON é montado fora do app — por exemplo, a partir de uma foto/scan da
@@ -79,3 +80,43 @@ Uma guia vira **dois lançamentos**:
   total da guia. Divisão anotada pela metade que não fecha com o total
   continua sendo recusada.
 - A guia vem impressa 2× na página (duas vias): é **uma** linha só.
+
+## Orçamento — recibos TAP e DL
+
+Na tela **Orçamento** o JSON usa `template` (fornecedor em
+`mapeamento_orcamento.json`) e `notas`, no mesmo formato que o Gemini
+devolve. Por enquanto só os fornecedores de recibo (**TAP**, **DL**). Escolha
+**data de lançamento e vencimento** no painel **antes** de importar.
+
+```json
+{
+  "formato": "auto-conferi",
+  "template": "TAP",
+  "notas": [
+    {
+      "pagina": 1,
+      "ano": "2026",
+      "numero": "1234",
+      "datas": ["2026-09-20", "2026-10-13"],
+      "valor": 150.25,
+      "descricao": "CRED - CD300 08/2026",
+      "cnpj_prestador": "31548807000197",
+      "cnpj_tomador": "28548486001783"
+    }
+  ]
+}
+```
+
+| Campo | O que é |
+|---|---|
+| `template` | `TAP` ou `DL`. O combo de fornecedor muda pra ele. |
+| `ano`, `numero` | Campos "ANO" e "RECIBO Nº", **separados**. O app concatena (`2026` + `1234` → `20261234`). |
+| `datas` | Datas do cabeçalho do recibo (`AAAA-MM-DD` ou `DD/MM/AAAA`). TAP tem duas (DATA e Emissão): o app usa a mais antiga. DL tem uma. Não incluir as datas repetidas da tabela de itens. |
+| `valor` | VALOR do recibo (número ou texto BR). |
+| `descricao` | Texto literal da 1ª linha da tabela de itens — vira a observação. |
+| `cnpj_prestador` | CNPJ do fornecedor (assinatura embaixo). Se não for o do template, a nota é ignorada. |
+| `cnpj_tomador` | CNPJ de "Recebemos de". Define a filial (Nota + Contab L1/L2). |
+| `pagina` | Opcional; sem ele, numera pela ordem. |
+
+Depois de importar, a tabela de revisão é a mesma da extração (validação
+do tomador, coluna Emissor, menu de edição).

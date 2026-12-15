@@ -915,9 +915,13 @@ class MainWindow(QMainWindow):
         """Mesmo destino da extração (_on_extraido), mas os dados vêm de
         um JSON colado/aberto em vez do Gemini."""
         from ..core.gemini_client import TotalNaoConfereError, montar_lancamentos
+        from ..core.importacao_json import ler_importacao
         from .importar_json_dialog import ImportarJsonDialog
 
-        dlg = ImportarJsonDialog(self.mapping, self)
+        dlg = ImportarJsonDialog(
+            lambda texto: ler_importacao(texto, self.mapping), self,
+            exemplo='{\n  "formato": "auto-conferi",\n  "imposto": "ICMS_DIFAL",\n  "linhas": [ ... ]\n}',
+        )
         dlg.setStyleSheet(qss(self._tema))
         if not dlg.exec() or dlg.resultado is None:
             return

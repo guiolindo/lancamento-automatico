@@ -47,9 +47,7 @@ def _limpar_texto(texto: str) -> str:
     return m.group(1) if m else texto
 
 
-def ler_importacao(texto: str, mapping: MappingRepository) -> tuple[Imposto, dict]:
-    """Valida o JSON e devolve (imposto, extracao) prontos pro
-    `montar_lancamentos`. Levanta ImportacaoError com mensagem PT-BR."""
+def _carregar(texto: str, chaves: str) -> dict:
     texto = _limpar_texto(texto or "")
     if not texto:
         raise ImportacaoError("Nada foi colado. Cole o conteúdo do arquivo JSON ou abra o arquivo.")
@@ -61,11 +59,21 @@ def ler_importacao(texto: str, mapping: MappingRepository) -> tuple[Imposto, dic
             "Confira se colou o arquivo inteiro."
         ) from e
     if not isinstance(dados, dict):
-        raise ImportacaoError("O JSON tem que ser um objeto { ... } com as chaves 'imposto' e 'linhas'.")
-
+        raise ImportacaoError(f"O JSON tem que ser um objeto {{ ... }} com as chaves {chaves}.")
     formato = dados.get("formato")
     if formato is not None and formato != FORMATO:
         raise ImportacaoError(f"Formato '{formato}' desconhecido — esperado '{FORMATO}'.")
+    return dados
+
+
+def ler_importacao(texto: str, mapping: MappingRepository) -> tuple[Imposto, dict]:
+    """Valida o JSON e devolve (imposto, extracao) prontos pro
+    `montar_lancamentos`. Levanta ImportacaoError com mensagem PT-BR."""
+    dados = _carregar(texto, "'imposto' e 'linhas'")
+    if "template" in dados and "imposto" not in dados:
+        raise ImportacaoError(
+            "Esse JSON é do módulo Orçamento (tem 'template'). Importe na tela Orçamento."
+        )
 
     chave = str(dados.get("imposto", "")).strip()
     disponiveis = mapping.impostos_disponiveis()
@@ -117,3 +125,47 @@ def ler_importacao(texto: str, mapping: MappingRepository) -> tuple[Imposto, dic
         "linhas": linhas_out,
     }
     return imposto, extracao
+
+
+def ler_importacao_orcamento(texto: str, templates: dict) -> tuple[str, list[dict]]:
+    """JSON do módulo Orçamento: `template` (chave em
+    mapeamento_orcamento.json) + `notas` no mesmo formato que o Gemini
+    devolve. Por enquanto só templates de recibo (TAP, DL). Devolve
+    (template_chave, itens) prontos pro `_on_extraido` da tela."""
+    from .gemini_client import normalizar_recibo
+
+    dados = _carregar(texto, "'template' e 'notas'")
+    if "imposto" in dados and "template" not in dados:
+        raise ImportacaoError(
+            "Esse JSON é do Operador Financeiro (tem 'imposto'). Importe na tela Operador Financeiro."
+        )
+
+    recibos = sorted(k for k, v in templates.items() if v.get("tipo_extracao") == "recibo")
+    chave = str(dados.get("template", "")).strip()
+    if not chave:
+        raise ImportacaoError(f"Falta a chave 'template' (ex.: \"{recibos[0] if recibos else 'TAP'}\").")
+    if chave not in templates:
+        raise ImportacaoError(
+            f"Fornecedor '{chave}' não existe no app. Disponíveis: {', '.join(sorted(templates))}."
+        )
+    if templates[chave].get("tipo_extracao") != "recibo":
+        raise ImportacaoError(
+            f"Importação por JSON ainda não está disponível para {chave}. "
+            f"Por enquanto: {', '.join(recibos)}."
+        )
+
+    notas_in = dados.get("notas")
+    if not isinstance(notas_in, list) or not notas_in:
+        raise ImportacaoError("Falta a lista 'notas' (pelo menos 1 recibo).")
+
+    itens: list[dict] = []
+    for i, nota in enumerate(notas_in):
+        onde = f"Nota {i + 1}"
+        if not isinstance(nota, dict):
+            raise ImportacaoError(f"{onde}: tem que ser um objeto {{ ... }}.")
+        nota = dict(nota)
+        nota["valor"] = _numero(nota.get("valor", 0), f"{onde} / valor")
+        if nota.get("datas") is not None and not isinstance(nota["datas"], (list, str)):
+            raise ImportacaoError(f"{onde}: 'datas' tem que ser uma lista (ex.: [\"2026-09-20\"]).")
+        itens.append(normalizar_recibo(nota, i))
+    return chave, itens

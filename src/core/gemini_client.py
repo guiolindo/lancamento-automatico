@@ -525,20 +525,7 @@ class GeminiClient:
         resultado: list[dict] = []
         for i, n in enumerate(notas):
             try:
-                datas = n.get("datas") or []
-                if not isinstance(datas, list):
-                    datas = [datas]
-                datas_norm = [str(d).strip() for d in datas if str(d).strip()]
-                resultado.append({
-                    "pagina":         int(n.get("pagina") or (i + 1)),
-                    "ano":            "".join(c for c in str(n.get("ano", "")) if c.isdigit()),
-                    "numero":         "".join(c for c in str(n.get("numero", "")) if c.isdigit()),
-                    "datas":          datas_norm,
-                    "valor":          float(n.get("valor") or 0.0),
-                    "descricao":      str(n.get("descricao", "")).strip(),
-                    "cnpj_prestador": "".join(c for c in str(n.get("cnpj_prestador", "")) if c.isdigit()),
-                    "cnpj_tomador":   "".join(c for c in str(n.get("cnpj_tomador", "")) if c.isdigit()),
-                })
+                resultado.append(normalizar_recibo(n, i))
             except (TypeError, ValueError) as e:
                 log.warning("extrair_recibos: linha %d inválida (%s): %r", i, e, n)
                 resultado.append({
@@ -675,6 +662,25 @@ NUNCA invente número, CNPJ ou anotação de caneta. Melhor vazio que
 chute. Se uma página não for NFS-e (capa, verso em branco), pule.
 """
 
+
+
+def normalizar_recibo(n: dict, i: int) -> dict:
+    """Formato canônico de um recibo (TAP/DL) — o mesmo vindo do Gemini
+    ou de um JSON importado. Levanta TypeError/ValueError se `valor` não
+    for número."""
+    datas = n.get("datas") or []
+    if not isinstance(datas, list):
+        datas = [datas]
+    return {
+        "pagina":         int(n.get("pagina") or (i + 1)),
+        "ano":            "".join(c for c in str(n.get("ano", "")) if c.isdigit()),
+        "numero":         "".join(c for c in str(n.get("numero", "")) if c.isdigit()),
+        "datas":          [str(d).strip() for d in datas if str(d).strip()],
+        "valor":          float(n.get("valor") or 0.0),
+        "descricao":      str(n.get("descricao", "")).strip(),
+        "cnpj_prestador": "".join(c for c in str(n.get("cnpj_prestador", "")) if c.isdigit()),
+        "cnpj_tomador":   "".join(c for c in str(n.get("cnpj_tomador", "")) if c.isdigit()),
+    }
 
 _PROMPT_RECIBO = """Você é um extrator de RECIBOS DE RESSARCIMENTO
 de serviços de gestão (fornecedores tipo TAP, DL — não são NFS-e,

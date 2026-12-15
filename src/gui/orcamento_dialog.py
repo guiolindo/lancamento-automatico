@@ -195,6 +195,15 @@ class OrcamentoPage(QWidget):
         self._btn_extrair.setEnabled(False)
         self._btn_extrair.setMinimumWidth(170)
         self._btn_extrair.clicked.connect(self._extrair)
+
+        self._btn_importar = QPushButton("Importar JSON")
+        self._btn_importar.setProperty("ghost", True)
+        self._btn_importar.setToolTip(
+            "Carregar notas de um arquivo JSON pronto (colado ou aberto), sem "
+            "passar pelo Gemini. Escolha as datas antes de importar."
+        )
+        self._btn_importar.clicked.connect(self._importar_json)
+        r1.addWidget(self._btn_importar)
         r1.addWidget(self._btn_extrair)
         tl.addLayout(r1)
 
@@ -402,6 +411,7 @@ class OrcamentoPage(QWidget):
             return
 
         self._btn_extrair.setEnabled(False)
+        self._btn_importar.setEnabled(False)
         self._btn_extrair.setText("Extraindo…")
         self._btn_executar.setEnabled(False)
         self._lbl_status.setText("Enviando PDF pro Gemini…")
@@ -424,8 +434,33 @@ class OrcamentoPage(QWidget):
 
     def _on_extraido(self, itens: list) -> None:
         self._btn_extrair.setEnabled(True)
+        self._btn_importar.setEnabled(True)
         self._btn_extrair.setText("Extrair notas do PDF")
+        self._carregar_itens(itens)
 
+    def _importar_json(self) -> None:
+        """Mesmo destino da extração (_carregar_itens), com os itens
+        vindos de um JSON colado/aberto em vez do Gemini."""
+        from ..core.importacao_json import ler_importacao_orcamento
+        from .importar_json_dialog import ImportarJsonDialog
+
+        dlg = ImportarJsonDialog(
+            lambda texto: ler_importacao_orcamento(texto, self._templates), self,
+            exemplo='{\n  "formato": "auto-conferi",\n  "template": "TAP",\n  "notas": [ ... ]\n}',
+        )
+        if self._main_window is not None:
+            from .theme import qss
+            dlg.setStyleSheet(qss(getattr(self._main_window, "_tema", "escuro")))
+        if not dlg.exec() or dlg.resultado is None:
+            return
+        template_chave, itens = dlg.resultado
+        idx = self._combo_forn.findData(template_chave)
+        if idx >= 0 and idx != self._combo_forn.currentIndex():
+            self._combo_forn.setCurrentIndex(idx)
+        self._log_line(f"→ JSON importado ({template_chave}): {len(itens)} nota(s)")
+        self._carregar_itens(itens)
+
+    def _carregar_itens(self, itens: list) -> None:
         template_chave = self._combo_forn.currentData() or ""
         template = self._templates.get(template_chave) or {}
         tipo_extracao = template.get("tipo_extracao", "nfse")
@@ -600,7 +635,7 @@ class OrcamentoPage(QWidget):
         # Vencimento manual (build-131) — pego aqui pra copiar em cada
         # NotaDespesa; a mesma data vai pra TODO recibo do lote. O
         # operador pode editar linha a linha depois via menu contextual.
-        venc_manual = self._date_venc.date().toPython() if self._date_venc.isVisible() else None
+        venc_manual = self._date_venc.date().toPython()
 
         out = []
         for i, r in enumerate(recibos):
@@ -712,6 +747,7 @@ class OrcamentoPage(QWidget):
 
     def _on_falhou(self, msg: str) -> None:
         self._btn_extrair.setEnabled(True)
+        self._btn_importar.setEnabled(True)
         self._btn_extrair.setText("Extrair notas do PDF")
         self._lbl_status.setText("Falha na extração.")
         self._log_line(f"XX Falha na extração: {msg[:120]}")
@@ -1049,6 +1085,7 @@ class OrcamentoPage(QWidget):
 
         self._btn_executar.setEnabled(False)
         self._btn_extrair.setEnabled(False)
+        self._btn_importar.setEnabled(False)
         self._btn_cancelar.setVisible(True)
         self._lbl_status.setText("Executando. END aborta.")
         self._log_line(f">> Iniciando lote — {len(pendentes)} nota(s) do template {template_chave}")
@@ -1311,6 +1348,7 @@ class OrcamentoPage(QWidget):
     def _on_finished_worker(self, sucessos: int, falhas: int, ignoradas: int) -> None:
         self._btn_executar.setEnabled(True)
         self._btn_extrair.setEnabled(True)
+        self._btn_importar.setEnabled(True)
         self._btn_cancelar.setEnabled(True)
         self._btn_cancelar.setVisible(False)
         self._restaurar_janela()
@@ -1339,6 +1377,7 @@ class OrcamentoPage(QWidget):
     def _on_erro_worker(self, msg: str) -> None:
         self._btn_executar.setEnabled(True)
         self._btn_extrair.setEnabled(True)
+        self._btn_importar.setEnabled(True)
         self._btn_cancelar.setVisible(False)
         self._restaurar_janela()
         # Rede de segurança — mesmo em erro grave (não só na terminação
