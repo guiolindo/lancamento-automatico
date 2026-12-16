@@ -6,6 +6,22 @@ Histórico de builds do **Auto Conferi**. Cada entrada corresponde a um
 Formato: `## build-N — título` seguido de bullets curtos. Do mais novo
 para o mais antigo.
 
+## build-138 — Imposto ADIANTAMENTO (Adiantamento Mensal)
+
+Relatório "ADIANTAMENTO MENSAL - MM.AAAA / TOTAL POR FILIAL" no Operador
+Financeiro: 1 lançamento por filial, espécie **ADSAL**, pessoa = código
+Consinco da própria filial (mesma regra do FGTS_CONSIG), valor = coluna
+LÍQUIDO. Observação `ADIANTAMENTO MENSAL - REF: {mes_ref}/{ano_ref} -
+{filial_nome}`.
+
+- `mapeamento.json`: imposto `ADIANTAMENTO`.
+- Prompt Gemini `PROMPT_ADIANTAMENTO`: usa só a coluna LÍQUIDO, ignora
+  subtotais/TOTAL GERAL, mapeia BARAO/SALVADOR/CAMPINA VERDE/CD 300/LINHA
+  VERDE, associa valores pela ordem (foto torta).
+- Os 29 nomes do relatório resolvem pro código certo (teste).
+
+Testes 124 → 127.
+
 ## build-137 — Gemini: modelo padrão conferido e centralizado
 
 Conferido na lista oficial de modelos (dez/2026): `gemini-3.5-flash-lite`

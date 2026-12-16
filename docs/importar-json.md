@@ -81,6 +81,20 @@ Uma guia vira **dois lançamentos**:
   continua sendo recusada.
 - A guia vem impressa 2× na página (duas vias): é **uma** linha só.
 
+### `ADIANTAMENTO` — Adiantamento Mensal
+
+Relatório "ADIANTAMENTO MENSAL - MM.AAAA / TOTAL POR FILIAL". Uma linha
+por filial, valor = coluna **LÍQUIDO** (a quantidade de funcionários é
+ignorada).
+
+- Coluna: `ADIANTAMENTO` → espécie **ADSAL**.
+- Pessoa: código Consinco **da própria filial**.
+- Observação: `ADIANTAMENTO MENSAL - REF: MM/AAAA - <filial>`.
+- "BARAO" = ADM Barão, "SALVADOR" = ADM Salvador, "CAMPINA VERDE" = CD
+  Campina Verde, "CD 300" = CD Ribeirão das Neves, "LINHA VERDE" = Serra
+  Verde. Ao gerar o JSON, confira a soma com os subtotais ATACADO,
+  VAREJO e TOTAL GERAL impressos.
+
 ## Orçamento — recibos TAP e DL
 
 Na tela **Orçamento** o JSON usa `template` (fornecedor em

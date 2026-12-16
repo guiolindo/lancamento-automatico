@@ -99,6 +99,16 @@
       "observacao_template": "{descricao}",
       "validar_total": true,
       "coluna_sem_divisao": "ICMS"
+    },
+    "ADIANTAMENTO": {
+      "descricao": "Adiantamento Mensal (salarial) — líquido total por filial",
+      "especie_totvs": "ADSAL",
+      "especie_descricao": "ADIANTAMENTO SALARIAL",
+      "pessoa_codigo": 0,
+      "pessoa_nome": "Filial (usa codigo_consinco da própria filial)",
+      "pessoa_por_filial": true,
+      "colunas_tipo_folha": ["ADIANTAMENTO"],
+      "observacao_template": "ADIANTAMENTO MENSAL - REF: {mes_ref}/{ano_ref} - {filial_nome}"
     }
   }
 }

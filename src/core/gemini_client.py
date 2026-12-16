@@ -325,11 +325,42 @@ Exemplo de linha bem extraída:
 """
 
 
+PROMPT_ADIANTAMENTO = """## REGRAS ESPECÍFICAS DESTE RELATÓRIO — Adiantamento Mensal
+
+Relatório "ADIANTAMENTO MENSAL - MM.AAAA / TOTAL POR FILIAL", com 3
+colunas: FILIAL, QUANTIDADE DE FUNCIONÁRIOS e LÍQUIDO.
+
+- Colunas esperadas em "valores": **{colunas}** (chave exata
+  `ADIANTAMENTO`). O valor é a coluna **LÍQUIDO** (R$). IGNORE a coluna
+  QUANTIDADE DE FUNCIONÁRIOS — nunca use ela como valor.
+- Uma linha por filial. Nomes vêm como "MULTICOM ATACADO E VAREJO S/A -
+  <NOME>": devolva SÓ o <NOME> normalizado pelo catálogo. Atenção:
+  "BARAO" = ADM Barao, "SALVADOR" = ADM Salvador, "CAMPINA VERDE" = CD
+  Campina Verde, "CD 300" = CD Ribeirao das Neves, "LINHA VERDE" = Serra
+  Verde. "FEIRA DE SANTANA" sem "CD" é a LOJA (o CD vem escrito "CD FEIRA
+  DE SANTANA").
+- Ignore os cabeçalhos de seção (ATACADO, VAREJO), as linhas de subtotal
+  (só números, sem nome) e o TOTAL GERAL.
+- `mes_ref` / `ano_ref`: do título "ADIANTAMENTO MENSAL - 12.2026" →
+  mes_ref "12", ano_ref "2026".
+- A foto costuma estar torta: o valor da coluna LÍQUIDO fica um pouco
+  acima da linha do nome. Associe na ORDEM — o 1º valor de cada seção é
+  da 1ª filial da seção, e assim por diante.
+
+Exemplo de linha bem extraída:
+```
+{{"filial_documento": "ADM Barao",
+  "valores": {{"ADIANTAMENTO": 150000.00}}}}
+```
+"""
+
+
 PROMPTS_POR_IMPOSTO: dict[str, str] = {
     "IRRF": PROMPT_IRRF,
     "INSS": PROMPT_INSS,
     "FGTS_CONSIG": PROMPT_FGTS_CONSIG,
     "ICMS_DIFAL": PROMPT_ICMS_DIFAL,
+    "ADIANTAMENTO": PROMPT_ADIANTAMENTO,
 }
 
 
