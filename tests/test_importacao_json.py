@@ -135,3 +135,34 @@ def test_valor_nao_numerico(mapping):
     doc["linhas"][0]["valores"]["ICMS"] = "novecentos"
     with pytest.raises(ImportacaoError, match="valor inválido"):
         ler_importacao(json.dumps(doc), mapping)
+
+
+def test_observacao_do_lote_substitui_a_padrao(mapping):
+    from datetime import date
+    from src.core.gemini_client import montar_lancamentos
+    doc = {"imposto": "INSS", "observacao": "INSS SOBRE 13º SALÁRIO - {filial_nome}",
+           "linhas": [{"filial_documento": "Contagem", "valores": {"VALOR": 100.0}}]}
+    imposto, extracao = ler_importacao(json.dumps(doc), mapping)
+    lancs, _ = montar_lancamentos(extracao, imposto, mapping, date(2026, 12, 17), cnpjs={})
+    assert lancs[0].observacao == "INSS SOBRE 13º SALÁRIO - Contagem"
+
+
+def test_sem_observacao_no_lote_mantem_a_padrao(mapping):
+    from datetime import date
+    from src.core.gemini_client import montar_lancamentos
+    doc = {"imposto": "INSS", "linhas": [{"filial_documento": "Contagem", "valores": {"VALOR": 100.0}}]}
+    imposto, extracao = ler_importacao(json.dumps(doc), mapping)
+    lancs, _ = montar_lancamentos(extracao, imposto, mapping, date(2026, 12, 17), cnpjs={})
+    assert lancs[0].observacao == "INSS SOBRE FOLHA - REFERENTE A: 11/2026"
+
+
+@pytest.mark.parametrize("obs, trecho", [
+    ("", "tem que ser um texto"),
+    (123, "tem que ser um texto"),
+    ("INSS {competencia}", "não conhece"),
+])
+def test_observacao_invalida(mapping, obs, trecho):
+    doc = {"imposto": "INSS", "observacao": obs,
+           "linhas": [{"filial_documento": "Contagem", "valores": {"VALOR": 1.0}}]}
+    with pytest.raises(ImportacaoError, match=trecho):
+        ler_importacao(json.dumps(doc), mapping)

@@ -955,7 +955,13 @@ def montar_lancamentos(
                 continue
 
             # Observação: por coluna (FGTS_CONSIG) ou template global.
-            obs_template = imposto.observacao_por_coluna.get(tipo_folha) or imposto.observacao_template
+            # `observacao` no lote (JSON importado) vale pra todas as linhas
+            # e colunas — ex.: INSS do 13º com texto diferente do padrão.
+            obs_template = (
+                extracao.get("observacao")
+                or imposto.observacao_por_coluna.get(tipo_folha)
+                or imposto.observacao_template
+            )
             observacao = obs_template.format(
                 mes_ref=mes_ref, ano_ref=ano_ref, tipo_folha=tipo_folha,
                 filial_nome=filial.nome, descricao=descricao,

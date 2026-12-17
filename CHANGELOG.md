@@ -6,6 +6,16 @@ Histórico de builds do **Auto Conferi**. Cada entrada corresponde a um
 Formato: `## build-N — título` seguido de bullets curtos. Do mais novo
 para o mais antigo.
 
+## build-139 — JSON: observação do lote
+
+Pedido: INSS do 13º com "13º" na descrição. O JSON de importação do
+Operador Financeiro aceita `observacao` (texto, com os mesmos campos
+entre chaves dos templates) que substitui a observação padrão do imposto
+em todas as linhas do lote. Campo entre chaves desconhecido é recusado
+na janela de importação. Sem `observacao`, nada muda.
+
+Testes 127 → 132.
+
 ## build-138 — Imposto ADIANTAMENTO (Adiantamento Mensal)
 
 Relatório "ADIANTAMENTO MENSAL - MM.AAAA / TOTAL POR FILIAL" no Operador

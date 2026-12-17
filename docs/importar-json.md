@@ -42,6 +42,7 @@ Executar.
 | `formato` | não | Se vier, tem que ser `"auto-conferi"`. |
 | `imposto` | sim | Chave do imposto em `mapeamento.json` (`IRRF`, `INSS`, `FGTS_CONSIG`, `ICMS_DIFAL`). O combo do painel muda pra ele. |
 | `mes_ref`, `ano_ref` | não | Referência (vai pros placeholders da observação). |
+| `observacao` | não | Texto da observação pra **todo o lote**, no lugar do padrão do imposto (ex.: `"INSS SOBRE FOLHA 13º SALÁRIO - REFERENTE A: 2026"`). Aceita `{mes_ref}`, `{ano_ref}`, `{filial_nome}`, `{tipo_folha}`, `{descricao}`. |
 | `linhas[].cnpj` | um dos dois | CNPJ da filial, com ou sem pontuação. Tem prioridade — resolvido por `cnpjs_filiais.json`. |
 | `linhas[].filial_documento` | um dos dois | Nome da filial (fuzzy match no de-para). Usado se não houver CNPJ ou se o CNPJ não estiver cadastrado. |
 | `linhas[].valores` | sim* | Uma chave por coluna do imposto (`colunas_tipo_folha`); cada uma vira um lançamento. Coluna com nome errado é recusada. Aceita número (`990869.06`) ou texto BR (`"990.869,06"`). |

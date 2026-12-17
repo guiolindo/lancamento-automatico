@@ -38,7 +38,7 @@ def _boot_trace(mensagem: str) -> None:
         pass
 
 
-BUILD_MARKER = "build-138 (Operador Financeiro — imposto ADIANTAMENTO: adiantamento mensal por filial, espécie ADSAL, pessoa = própria filial)"
+BUILD_MARKER = "build-139 (Importar JSON — campo 'observacao' pro lote inteiro, ex.: INSS do 13º com descrição própria)"
 
 
 def main() -> int:

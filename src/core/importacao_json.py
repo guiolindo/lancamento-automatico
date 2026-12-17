@@ -124,6 +124,18 @@ def ler_importacao(texto: str, mapping: MappingRepository) -> tuple[Imposto, dic
         "ano_ref": str(dados.get("ano_ref") or ""),
         "linhas": linhas_out,
     }
+    observacao = dados.get("observacao")
+    if observacao is not None:
+        if not isinstance(observacao, str) or not observacao.strip():
+            raise ImportacaoError("'observacao' tem que ser um texto (ex.: \"INSS SOBRE 13º SALÁRIO\").")
+        try:
+            observacao.format(mes_ref="", ano_ref="", tipo_folha="", filial_nome="", descricao="")
+        except (KeyError, IndexError, ValueError) as e:
+            raise ImportacaoError(
+                f"'observacao' tem um campo entre chaves que o app não conhece ({e}). "
+                "Use só {mes_ref}, {ano_ref}, {filial_nome}, {tipo_folha} ou {descricao}."
+            ) from e
+        extracao["observacao"] = observacao.strip()
     return imposto, extracao
 
 
