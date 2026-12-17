@@ -68,7 +68,13 @@ quer de volta um JSON pra colar no botão **Importar JSON** do app (ver
    espécie, valor de cada lançamento).
 5. Entregue o JSON no chat (bloco de código) e como arquivo. **Sem
    datas** — o operador escolhe no painel.
-6. **Nunca commite** o JSON real nem a foto: são dados fiscais da
+6. **Centavo de arredondamento na guia do INSS (regra do operador):** a
+   guia DP soma o INSS por filial (espécie MINSS) + a linha "IRRF
+   s/folha" (que vem no JSON do IRRF, outro imposto). Se INSS das
+   filiais + IRRF não fechar com o TOTAL GUIA DP por centavos, ajuste a
+   diferença **na loja 6 (Contagem), no MINSS** — e diga ao operador. Só
+   centavos: diferença maior é leitura errada, releia a foto.
+7. **Nunca commite** o JSON real nem a foto: são dados fiscais da
    empresa. Testes e docs usam valores fictícios.
 
 ## Nunca faça isto
